@@ -221,7 +221,7 @@ class _StorageEditPageState extends State<StorageEditPage> {
                 ? (_storage as LocalStorage).url
                 : null,
           )
-        : await FilePicker.getDirectoryPath();
+        : (await FilePicker.pickDirectory())?.path;
     if (path != null) _formData.controllers['url']!.text = path;
   }
 

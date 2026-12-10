@@ -1,5 +1,4 @@
 import 'package:saf_util/saf_util.dart';
-import 'package:saf_util/saf_util_platform_interface.dart';
 
 import 'log.dart';
 

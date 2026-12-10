@@ -1,5 +1,5 @@
 diff --git a/hook/native_bundles.json b/hook/native_bundles.json
-index c116e3295dfd60b1ea13d55d42f4feff36ba43eb..f7beadf2e02b470b7492569938d931a99e18ee86 100644
+index 38f9212924961f7876caa25d6b67f546b89aed0c..c5c6ad0e251cd2564b90d89ff534b21c7d87c4d0 100644
 --- a/hook/native_bundles.json
 +++ b/hook/native_bundles.json
 @@ -2,54 +2,54 @@
@@ -42,34 +42,34 @@ index c116e3295dfd60b1ea13d55d42f4feff36ba43eb..f7beadf2e02b470b7492569938d931a9
        "library": "libmpv.so"
      },
      "windows_arm64": {
--      "url": "https://github.com/Predidit/libmpv-win32-video-cmake/releases/download/202609151348/mpv-dev-aarch64-20260915-git-0b7ed67.zip",
--      "sha256": "2adb3eb11a7985699203ee94b6182088e0e0bc8be492cd4adf184411dbf6a31d",
-+      "url": "https://github.com/huangshi10492/libmpv-win32-video-cmake/releases/download/202609221604/mpv-dev-aarch64-20260922-git-0b7ed67.zip",
-+      "sha256": "24fd6745a18fb04e32bb6ac3840c0672717363118611d152b9a8c977386f473e",
+-      "url": "https://github.com/Predidit/libmpv-win32-video-cmake/releases/download/202611230430/mpv-dev-aarch64-20261123-git-1eb941f.zip",
+-      "sha256": "0a9067375c6517b93549fa421a4ab16b301a93b4d91e653117e8b053e1490d83",
++      "url": "https://github.com/huangshi10492/libmpv-win32-video-cmake/releases/download/202612080245/mpv-dev-aarch64-20261208-git-1eb941f.zip",
++      "sha256": "24192366a2a8f8c1369ad334657baffbc42b25ecc0f78515a622dc2a754c6636",
        "format": "zip",
        "library": "libmpv-2.dll"
      },
      "windows_x64": {
--      "url": "https://github.com/Predidit/libmpv-win32-video-cmake/releases/download/202609151348/mpv-dev-x86_64-20260915-git-0b7ed67.7z",
--      "sha256": "8adceab30b6bcc5503fa9d3823b68f4acd15ee1c41d6dc2492826f373531c10a",
-+      "url": "https://github.com/huangshi10492/libmpv-win32-video-cmake/releases/download/202609221604/mpv-dev-x86_64-20260922-git-0b7ed67.7z",
-+      "sha256": "3cc3b30b2a7ba0e0532539a87526c3692a02a692e57afdd06c4662302697fe78",
+-      "url": "https://github.com/Predidit/libmpv-win32-video-cmake/releases/download/202611230430/mpv-dev-x86_64-20261123-git-1eb941f.7z",
+-      "sha256": "bb6ce9e53c083002fad640011632aef96167cb1d4fffcfe4ed79acbc153bb497",
++      "url": "https://github.com/huangshi10492/libmpv-win32-video-cmake/releases/download/202612080245/mpv-dev-x86_64-20261208-git-1eb941f.7z",
++      "sha256": "0582d8f6a844eb0d5dd2ae6b328d263a8eff9422e20998e3b43ea0e240793f9a",
        "format": "7z",
        "library": "libmpv-2.dll"
      },
      "linux_x64": {
--      "url": "https://github.com/Predidit/libmpv-linux-build/releases/download/20260810/libmpv_x86_64.zip",
--      "sha256": "45922100e5240bf69a72fa2ae140d5b54e1ed03993a8a3746dc798e3ae8ad6e4",
-+      "url": "https://github.com/huangshi10492/libmpv-linux-build/releases/download/20260905/libmpv_x86_64.zip",
-+      "sha256": "c1a505bad5a2950358044b6648fbba1cca6573cfbed0a137c7162bdda017e5a1",
+-      "url": "https://github.com/Predidit/libmpv-linux-build/releases/download/20261122/libmpv_x86_64.zip",
+-      "sha256": "717d510a480baec2e939b6fc619d348a419e51e9b13b55643cff2e833bf367f3",
++      "url": "https://github.com/huangshi10492/libmpv-linux-build/releases/download/20261207/libmpv_x86_64.zip",
++      "sha256": "6b036c4b380f68f43639f9009740f5cde7fcd7f4bb5b412c64823d341989826e",
        "format": "zip",
        "library": "libmpv.so.2"
      },
      "linux_arm64": {
--      "url": "https://github.com/Predidit/libmpv-linux-build/releases/download/20260810/libmpv_aarch64.zip",
--      "sha256": "da0609556e2864dbe828102972edea96173a4be1ad1427a7493942dccb039b9f",
-+      "url": "https://github.com/huangshi10492/libmpv-linux-build/releases/download/20260905/libmpv_aarch64.zip",
-+      "sha256": "4a4528bab53dbe24cc136772c0c24bc93ad33b9476f4bc9d8b271965d1f206fd",
+-      "url": "https://github.com/Predidit/libmpv-linux-build/releases/download/20261122/libmpv_aarch64.zip",
+-      "sha256": "1a27b466ecef0224a6704fa00f1d097b9b7d1fcceb4498dbd40d31c71dcfacb6",
++      "url": "https://github.com/huangshi10492/libmpv-linux-build/releases/download/20261207/libmpv_aarch64.zip",
++      "sha256": "6b6b24241b212c3f28df13afb93c33a5b9f7b541cff6f2aba5f654eeb9f93e03",
        "format": "zip",
        "library": "libmpv.so.2"
      },
