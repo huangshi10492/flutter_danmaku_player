@@ -596,19 +596,19 @@ class VideoPlayerService {
     }
   }
 
-  Future<void> saveSnapshot() async {
+  Future<void> saveSnapshot(Player player, String uniqueKey) async {
     try {
-      if (_history.uniqueKey.isEmpty) {
+      if (uniqueKey.isEmpty) {
         _log.warn('saveSnapshot', 'Cannot get video unique key');
         return;
       }
-      final rawSnapshot = await _player.screenshot(format: null);
+      final rawSnapshot = await player.screenshot(format: null);
       if (rawSnapshot == null || rawSnapshot.isEmpty) {
         _log.warn('saveSnapshot', 'Failed to take snapshot');
         return;
       }
-      final width = _player.state.videoParams.w;
-      final height = _player.state.videoParams.h;
+      final width = player.state.videoParams.w;
+      final height = player.state.videoParams.h;
       if (width == null || height == null || width <= 0 || height <= 0) {
         _log.warn('saveSnapshot', 'Invalid video size: $width x $height');
         return;
@@ -628,7 +628,7 @@ class VideoPlayerService {
       final documentsDir = await getApplicationSupportDirectory();
       final dir = Directory('${documentsDir.path}/screenshots');
       await dir.create(recursive: true);
-      await img.encodeJpgFile('${dir.path}/${_history.uniqueKey}', thumbnail);
+      await img.encodeJpgFile('${dir.path}/$uniqueKey', thumbnail);
     } catch (e, t) {
       _log.error('saveSnapshot', '快照保存异常', error: e, stackTrace: t);
     }
@@ -701,9 +701,10 @@ class VideoPlayerService {
         );
       }
       final player = _player;
-      saveSnapshot().then((_) {
+      final uniqueKey = _history.uniqueKey;
+      saveSnapshot(player, uniqueKey).then((_) {
         if (_globalService.updateListener != null) {
-          _globalService.updateListener!(_history.uniqueKey);
+          _globalService.updateListener!(uniqueKey);
         }
         player.dispose();
       });
