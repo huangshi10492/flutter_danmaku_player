@@ -10,6 +10,7 @@ import 'package:fldanplay/model/video_info.dart';
 import 'package:fldanplay/utils/android_saf.dart';
 import 'package:fldanplay/utils/crypto_utils.dart';
 import 'package:fldanplay/utils/log.dart';
+import 'package:fldanplay/utils/utils.dart';
 import 'package:ftpconnect/ftpconnect.dart' hide Logger;
 import 'package:get_it/get_it.dart';
 import 'package:signals_flutter/signals_flutter.dart';
@@ -361,7 +362,7 @@ final class SMBFileExplorerProvider extends FileExplorerProvider {
         user: storage.account?.isEmpty == true ? null : storage.account,
         password: storage.password?.isEmpty == true ? null : storage.password,
         workers: 1,
-        version: .any,
+        version: Utils.parseSmbVersion(storage.smbVersion),
       );
       _logger.info('init', 'SMB媒体库连接成功: ${storage.host}/$share');
     } catch (e, t) {

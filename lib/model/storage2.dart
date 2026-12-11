@@ -430,7 +430,8 @@ final class FtpStorage extends Storage2 {
 }
 
 final class SmbStorage extends Storage2 {
-  String host, share;
+  static const _versionOptions = {'自动协商': '0', 'SMB2': '2', 'SMB3': '3'};
+  String host, share, smbVersion;
   String? account, password;
 
   SmbStorage({
@@ -441,6 +442,7 @@ final class SmbStorage extends Storage2 {
     required this.share,
     this.account,
     this.password,
+    this.smbVersion = '0',
   });
 
   SmbStorage.fromJson(Map json, Meta meta)
@@ -452,6 +454,11 @@ final class SmbStorage extends Storage2 {
         share: json['share'] as String? ?? '',
         account: json['account'] as String?,
         password: json['password'] as String?,
+        smbVersion: switch (json['smbVersion']) {
+          final String version when _versionOptions.containsValue(version) =>
+            version,
+          _ => '0',
+        },
       );
 
   @override
@@ -480,6 +487,13 @@ final class SmbStorage extends Storage2 {
       },
       read: () => share,
       write: (v) => share = v,
+    ),
+    .select(
+      'smbVersion',
+      'SMB版本',
+      options: _versionOptions,
+      read: () => smbVersion,
+      write: (v) => smbVersion = v,
     ),
     .text('account', '用户名', read: () => account, write: (v) => account = v),
     .text(

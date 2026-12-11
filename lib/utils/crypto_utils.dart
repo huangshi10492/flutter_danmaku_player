@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:dart_smb2/dart_smb2.dart';
 import 'package:dio/dio.dart';
+import 'package:fldanplay/utils/utils.dart';
 
 typedef HashProgressCallback = void Function(int received, int total);
 
@@ -62,7 +63,7 @@ class CryptoUtils {
       user: user,
       password: password,
       workers: 1,
-      version: .any,
+      version: Utils.parseSmbVersion(uri.queryParameters['vers']),
     );
     try {
       final bytes = BytesBuilder(copy: false);

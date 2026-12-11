@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:dart_smb2/dart_smb2.dart';
 import 'package:intl/intl.dart' as intl;
 
 class Utils {
@@ -97,4 +98,10 @@ class Utils {
     }
     return '${(bytes / (1024 * 1024 * 1024)).toStringAsFixed(1)}GB';
   }
+
+  static Smb2Version parseSmbVersion(String? version) => switch (version) {
+    '2' => .any2,
+    '3' => .any3,
+    _ => .any,
+  };
 }
