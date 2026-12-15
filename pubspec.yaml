@@ -107,6 +107,7 @@ dependencies:
   string_util_xx: ^0.2.4
   synchronized: ^3.6.1
   uuid: ^4.7.0
+  app_links: ^7.2.2
 
 dependency_overrides:
   wakelock_plus: 1.8.0

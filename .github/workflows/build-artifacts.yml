@@ -157,9 +157,8 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
-      - name: Add fastforge and Inno Setup
+      - name: Add Inno Setup
         run: |
-          dart pub global activate fastforge
           choco install innosetup -y
 
       - name: Enable Windows desktop
@@ -194,8 +193,7 @@ jobs:
       - name: Build Windows Setup
         shell: pwsh
         run: |
-          fastforge package --platform windows --targets exe --skip-clean
-          mv dist/**/*.exe release/fldanplay-$env:TAG-windows-x64-setup.exe
+          iscc "/DAppVersion=$env:TAG" windows/packaging/exe/setup.iss
 
       - name: Upload Windows (portable)
         uses: actions/upload-artifact@v7
