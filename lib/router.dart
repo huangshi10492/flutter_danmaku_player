@@ -231,6 +231,7 @@ final router = GoRouter(
         final dpad = GetIt.I.get<ConfigureService>().dpadEnable.value;
         final theme = getTheme('neutral', true, touchUI: true);
         return CustomTransitionPage(
+          key: state.pageKey,
           child: Theme(
             data: theme.toApproximateMaterialTheme(),
             child: FTheme(

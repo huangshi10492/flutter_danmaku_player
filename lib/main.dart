@@ -103,12 +103,13 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _externalOpenService.initialize(widget.arguments);
+      if (mounted) _externalOpenService.initialize(widget.arguments);
     });
   }
 
   @override
   void dispose() {
+    _externalOpenService.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

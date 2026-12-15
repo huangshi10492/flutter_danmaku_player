@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=fldanplay
-Exec=fldanplay %F
+Exec=fldanplay %f
 StartupWMClass=com.huangshi10492.fldanplay
 Icon=fldanplay
 Terminal=false
