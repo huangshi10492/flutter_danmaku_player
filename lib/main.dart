@@ -5,6 +5,7 @@ import 'package:catcher_2/catcher_2.dart';
 import 'package:dpad/dpad.dart';
 import 'package:fldanplay/service/global.dart';
 import 'package:fldanplay/service/logger.dart';
+import 'package:fldanplay/service/external_open.dart';
 import 'package:fldanplay/hive/hive_registrar.g.dart';
 import 'package:fldanplay/router.dart';
 import 'package:fldanplay/service/configure.dart';
@@ -23,7 +24,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 import 'package:window_manager/window_manager.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> arguments) async {
   ScaledWidgetsFlutterBinding.ensureInitialized();
   await init();
   Catcher2(
@@ -35,7 +36,7 @@ Future<void> main() async {
         enableDeviceParameters: false,
       ),
     ],
-    Application(),
+    Application(arguments: arguments),
     logger: GetIt.I.get<LoggerService>().logger,
   );
 }
@@ -81,7 +82,9 @@ Future<Directory> getCachedDirectory() async {
 }
 
 class Application extends StatefulWidget {
-  const Application({super.key});
+  const Application({super.key, this.arguments = const []});
+
+  final List<String> arguments;
 
   @override
   State<Application> createState() => _ApplicationState();
@@ -93,15 +96,20 @@ class _ApplicationState extends State<Application> with WidgetsBindingObserver {
     WidgetsBinding.instance.platformDispatcher.platformBrightness ==
         Brightness.dark,
   );
+  final _externalOpenService = ExternalOpenService();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _externalOpenService.initialize(widget.arguments);
+    });
   }
 
   @override
   void dispose() {
+    _externalOpenService.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
