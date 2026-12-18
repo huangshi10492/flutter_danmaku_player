@@ -17,6 +17,7 @@ import 'package:fldanplay/widget/context_menu.dart';
 import 'package:fldanplay/widget/error_refresh.dart';
 import 'package:fldanplay/widget/network_image.dart';
 import 'package:fldanplay/widget/video_item.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:get_it/get_it.dart';
@@ -38,20 +39,20 @@ class StreamMediaDetailPage extends StatefulWidget {
 }
 
 class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
+    with WidgetsBindingObserver {
   final StreamMediaExplorerService _service = GetIt.I
       .get<StreamMediaExplorerService>();
   final OfflineCacheService _offlineCacheService = GetIt.I
       .get<OfflineCacheService>();
 
-  late TabController _tabController;
   MediaDetail? _mediaDetail;
+  SeasonInfo? _selectedSeason;
+  String? _lastFocusedSeasonId;
   ResumeItem? _continueItem;
   bool _isLoading = true;
   String? _error;
   final Map<String, int> _refreshMap = {};
-  final FocusNode _continueFocusNode = FocusNode();
-  final FocusNode _actionFocusNode = FocusNode();
+  final Map<String, FocusNode> _seasonFocusNodes = {};
   late FocusState _focusState;
   final Signal<bool> _isPlaying = signal(false);
   bool get _showContinueSection =>
@@ -61,7 +62,6 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 0, vsync: this);
     _initialize();
     GetIt.I.get<GlobalService>().updateListener = refreshItem;
     WidgetsBinding.instance.addObserver(this);
@@ -78,22 +78,16 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     FocusManager.instance.removeListener(_focusState.handleFocusChanged);
-    _tabController.removeListener(_handleTabChanged);
-    _tabController.dispose();
-    _continueFocusNode.dispose();
-    _actionFocusNode.dispose();
+    for (final node in _seasonFocusNodes.values) {
+      node.dispose();
+    }
+    _seasonFocusNodes.clear();
     GetIt.I.get<GlobalService>().updateListener = null;
     super.dispose();
   }
 
   Future<void> _initialize() async {
     await Future.wait([_loadMediaDetail(), _loadContinueItem()]);
-    if (!_dpadEnabled || !mounted) return;
-    final node = _continueItem == null ? _actionFocusNode : _continueFocusNode;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || node.context == null) return;
-      node.requestFocus();
-    });
   }
 
   void refreshItem(String uniqueKey) {
@@ -114,16 +108,9 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
       setState(() {
         _mediaDetail = detail;
         _isLoading = false;
-        _tabController.dispose();
-        _tabController = TabController(
-          length: detail.seasons.length,
-          vsync: this,
-        );
+        _selectedSeason = detail.seasons.isEmpty ? null : detail.seasons.first;
       });
-      _tabController.addListener(_handleTabChanged);
-      if (detail.seasons.isNotEmpty) {
-        await _loadEpisodes(detail.seasons.first);
-      }
+      if (_selectedSeason != null) await _loadEpisodes(_selectedSeason!);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -133,13 +120,10 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
     }
   }
 
-  void _handleTabChanged() {
-    if (_tabController.indexIsChanging || _mediaDetail == null) return;
-    final seasons = _mediaDetail!.seasons;
-    if (_tabController.index < 0 || _tabController.index >= seasons.length) {
-      return;
-    }
-    _loadEpisodes(seasons[_tabController.index]);
+  void _selectSeason(SeasonInfo season) {
+    if (_selectedSeason?.id == season.id) return;
+    setState(() => _selectedSeason = season);
+    _loadEpisodes(season);
   }
 
   Future<void> _loadEpisodes(
@@ -236,93 +220,92 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
     return Scaffold(
       body: Stack(
         children: [
-          NestedScrollView(
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              return [
-                SliverOverlapAbsorber(
-                  handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
-                    context,
+          RefreshIndicator(
+            edgeOffset: kToolbarHeight,
+            onRefresh: () async {
+              if (_selectedSeason != null) {
+                await _loadEpisodes(_selectedSeason!, forceRefresh: true);
+              }
+            },
+            child: CustomScrollView(
+              slivers: [
+                SliverAppBar.medium(
+                  title: Text(
+                    widget.mediaItem.name,
+                    style: context.theme.typography.body.lg.copyWith(
+                      height: 1.2,
+                    ),
                   ),
-                  sliver: SliverAppBar.medium(
-                    title: Text(
-                      widget.mediaItem.name,
-                      style: context.theme.typography.body.lg.copyWith(
-                        height: 1.2,
-                      ),
-                    ),
-                    scrolledUnderElevation: 0,
-                    stretch: true,
-                    centerTitle: false,
-                    expandedHeight:
-                        250 +
-                        (_showContinueSection ? 96 : 0) +
-                        kTextTabBarHeight +
-                        kToolbarHeight,
-                    toolbarHeight: kToolbarHeight,
-                    collapsedHeight:
-                        kTextTabBarHeight +
-                        kToolbarHeight +
-                        MediaQuery.paddingOf(context).top,
-                    forceElevated: innerBoxIsScrolled,
-                    flexibleSpace: FlexibleSpaceBar(
-                      collapseMode: CollapseMode.pin,
-                      background: Column(
-                        children: [
-                          Stack(
-                            children: [
-                              Positioned.fill(
-                                bottom: 16,
-                                child: _buildbackground(),
+                  scrolledUnderElevation: 0,
+                  stretch: true,
+                  centerTitle: false,
+                  expandedHeight: 300,
+                  flexibleSpace: FlexibleSpaceBar(
+                    collapseMode: .pin,
+                    background: Stack(
+                      children: [
+                        Positioned.fill(bottom: 16, child: _buildbackground()),
+                        SafeArea(
+                          bottom: false,
+                          child: HeroMode(
+                            enabled: widget.enableHero,
+                            child: Padding(
+                              padding: const .only(bottom: 4),
+                              child: StreamMediaInfoCard(
+                                title: widget.mediaItem.name,
+                                mediaId: widget.mediaItem.id,
+                                imageUrl: widget.mediaItem.imageUrl ?? '',
+                                headers: _service.headers,
+                                isLoading: _isLoading,
+                                showFavoriteAction: _service.useRemoteHistory,
+                                isFavorite: _mediaDetail?.isFavorite ?? false,
+                                mediaDetail: _mediaDetail,
+                                onToggleFavorite: _toggleFavorite,
                               ),
-                              SafeArea(
-                                bottom: false,
-                                child: HeroMode(
-                                  enabled: widget.enableHero,
-                                  child: StreamMediaInfoCard(
-                                    title: widget.mediaItem.name,
-                                    mediaId: widget.mediaItem.id,
-                                    imageUrl: widget.mediaItem.imageUrl ?? '',
-                                    headers: _service.headers,
-                                    isLoading: _isLoading,
-                                    showFavoriteAction:
-                                        _service.useRemoteHistory,
-                                    isFavorite:
-                                        _mediaDetail?.isFavorite ?? false,
-                                    mediaDetail: _mediaDetail,
-                                    actionFocusNode: _actionFocusNode,
-                                    onToggleFavorite: _toggleFavorite,
-                                  ),
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                          const SizedBox(height: 8),
-                          if (_showContinueSection) _buildContinueSection(),
-                        ],
-                      ),
-                    ),
-                    bottom: TabBar(
-                      controller: _tabController,
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      dividerHeight: 0,
-                      tabs: _mediaDetail == null
-                          ? []
-                          : _mediaDetail!.seasons
-                                .map((season) => Tab(text: season.name))
-                                .toList(),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-              ];
-            },
-            body: SafeArea(top: false, child: _buildBody()),
+                if (_showContinueSection)
+                  SliverToBoxAdapter(
+                    child: SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: Center(
+                        child: _focusSeasonOn(
+                          .arrowDown,
+                          _buildContinueSection(),
+                        ),
+                      ),
+                    ),
+                  ),
+                SliverToBoxAdapter(
+                  child: SafeArea(
+                    top: false,
+                    bottom: false,
+                    child: _buildSeasonSection(),
+                  ),
+                ),
+                _error != null
+                    ? SliverToBoxAdapter(
+                        child: ErrorRefresh(
+                          error: _error!,
+                          onRefresh: _initialize,
+                        ),
+                      )
+                    : SliverSafeArea(
+                        top: false,
+                        sliver: _buildEpisodes(_selectedSeason),
+                      ),
+              ],
+            ),
           ),
           SignalBuilder(
             builder: (context) {
-              if (!_isPlaying.value) {
-                return const SizedBox.shrink();
-              }
+              if (!_isPlaying.value) return const SizedBox.shrink();
               return Container(
                 color: Colors.black45,
                 child: const Center(child: CircularProgressIndicator()),
@@ -334,79 +317,102 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
     );
   }
 
-  Widget _buildBody() {
-    if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('加载失败: $_error'),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadMediaDetail,
-              child: const Text('重试'),
-            ),
-          ],
-        ),
-      );
-    }
-    if (_mediaDetail == null || _mediaDetail!.seasons.isEmpty) {
-      return const Center(child: Text('暂无季度信息'));
-    }
-    return TabBarView(
-      controller: _tabController,
-      children: _mediaDetail!.seasons.map(_buildSeasonTab).toList(),
+  // 强制进入季度区域。
+  Widget _focusSeasonOn(LogicalKeyboardKey key, Widget child) {
+    if (!_dpadEnabled) return child;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) {
+        if (event is KeyUpEvent || event.logicalKey != key) return .ignored;
+        final target = _seasonFocusNodes[_selectedSeason?.id];
+        if (target == null) return .ignored;
+        final dpad = Dpad.of(context);
+        if (!dpad.requestFocus(target)) return .ignored;
+        dpad.ensureVisible(node: target);
+        return .handled;
+      },
+      child: child,
     );
   }
 
-  Widget _buildSeasonTab(SeasonInfo season) {
+  Widget _buildSeasonSection() {
+    final seasons = _mediaDetail?.seasons ?? const [];
+    if (seasons.isEmpty) return const SizedBox.shrink();
+    final selectedId = _selectedSeason?.id;
+    return Padding(
+      padding: const .fromLTRB(12, 4, 12, 2),
+      child: Wrap(
+        spacing: 8,
+        children: seasons
+            .map((s) => _buildSeasonItem(s, s.id == selectedId))
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _buildSeasonItem(SeasonInfo season, bool selected) {
+    final shape = RoundedRectangleBorder(
+      side: BorderSide(
+        color: selected
+            ? context.theme.colors.primary
+            : context.theme.colors.border,
+        width: context.theme.style.borderWidth,
+      ),
+      borderRadius: context.theme.style.borderRadius.md,
+    );
+    final node = _seasonFocusNodes.putIfAbsent(
+      season.id,
+      () => FocusNode(debugLabel: 'season-${season.id}'),
+    );
+    if (selected && _lastFocusedSeasonId != season.id) {
+      _lastFocusedSeasonId = season.id;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_dpadEnabled || !mounted || node.context == null) return;
+        node.requestFocus();
+      });
+    }
+    return FButton.icon(
+      focusNode: node,
+      style: .delta(decoration: .delta([.all(.shapeDelta(shape: shape))])),
+      onPress: () => _selectSeason(season),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 70, maxWidth: 220),
+        child: Text(
+          season.name,
+          maxLines: 1,
+          textAlign: .center,
+          overflow: .ellipsis,
+          style: context.theme.typography.body.sm.copyWith(
+            color: selected ? context.theme.colors.primary : null,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEpisodes(SeasonInfo? season) {
+    if (season == null) return const SliverToBoxAdapter();
     return SignalBuilder(
       builder: (context) {
-        final overlapHandle = NestedScrollView.sliverOverlapAbsorberHandleFor(
-          context,
-        );
         final state = _service.getEpisodeState(season.id);
-        return RefreshIndicator(
-          edgeOffset: overlapHandle.layoutExtent ?? 0,
-          onRefresh: () => _loadEpisodes(season, forceRefresh: true),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            scrollBehavior: const ScrollBehavior().copyWith(scrollbars: false),
-            slivers: <Widget>[
-              SliverOverlapInjector(handle: overlapHandle),
-              state.map<Widget>(
-                data: (episodes) => episodes.isEmpty
-                    ? const SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(child: Text('暂无集数')),
-                      )
-                    : DpadRegion(
-                        child: SliverList.builder(
-                          itemCount: episodes.length,
-                          itemBuilder: (context, index) =>
-                              _buildSeasonViewBuilder(
-                                index,
-                                season,
-                                episodes[index],
-                              ),
-                        ),
-                      ),
-                error: (error) => SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: ErrorRefresh(
-                    error: error,
-                    onRefresh: () => _loadEpisodes(season, forceRefresh: true),
-                  ),
+        return state.map<Widget>(
+          data: (episodes) => episodes.isEmpty
+              ? const SliverToBoxAdapter(child: Center(child: Text('暂无集数')))
+              : SliverList.builder(
+                  itemCount: episodes.length,
+                  itemBuilder: (context, index) {
+                    final item = _buildEpisode(index, season, episodes[index]);
+                    return index == 0 ? _focusSeasonOn(.arrowUp, item) : item;
+                  },
                 ),
-                loading: () => const SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
-            ],
+          error: (error) => SliverToBoxAdapter(
+            child: ErrorRefresh(
+              error: error,
+              onRefresh: () => _loadEpisodes(season, forceRefresh: true),
+            ),
+          ),
+          loading: () => const SliverToBoxAdapter(
+            child: Center(child: CircularProgressIndicator()),
           ),
         );
       },
@@ -443,7 +449,6 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
         coutinue: true,
         uniqueKey: uniqueKey,
         name: item.name,
-        focusNode: _dpadEnabled ? _continueFocusNode : null,
         onPress: _playContinueItem,
         refreshKey: refreshKey,
         imageUrl: item.imageUrl,
@@ -488,11 +493,7 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
     );
   }
 
-  Widget _buildSeasonViewBuilder(
-    int index,
-    SeasonInfo season,
-    EpisodeInfo episode,
-  ) {
+  Widget _buildEpisode(int index, SeasonInfo season, EpisodeInfo episode) {
     final uniqueKey = CryptoUtils.generateVideoUniqueKey(
       episode.id,
       storageKey: _service.storage?.uniqueKey,
