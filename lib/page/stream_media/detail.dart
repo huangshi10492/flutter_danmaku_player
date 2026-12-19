@@ -343,9 +343,35 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
       padding: const .fromLTRB(12, 4, 12, 2),
       child: Wrap(
         spacing: 8,
-        children: seasons
-            .map((s) => _buildSeasonItem(s, s.id == selectedId))
-            .toList(),
+        children: [
+          ...seasons.map((s) => _buildSeasonItem(s, s.id == selectedId)),
+          _buildEpisodeGridButton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildEpisodeGridButton() {
+    return FButton.icon(
+      onPress: () {
+        final season = _selectedSeason;
+        if (season == null) return;
+        showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          requestFocus: true,
+          builder: (context) => _EpisodeGridSheet(
+            season: season,
+            mediaType: _mediaDetail?.type ?? .series,
+            onEpisodeSelected: (index) => _onPlayEpisode(season, index),
+          ),
+        );
+      },
+      child: Padding(
+        padding: .all(2),
+        child: Icon(FLucideIcons.layoutGrid, size: 20),
       ),
     );
   }
@@ -407,7 +433,7 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
                 ),
           error: (error) => SliverToBoxAdapter(
             child: ErrorRefresh(
-              error: error,
+              error: error.toString(),
               onRefresh: () => _loadEpisodes(season, forceRefresh: true),
             ),
           ),
@@ -558,6 +584,107 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
           destructive: true,
         );
       },
+    );
+  }
+}
+
+class _EpisodeGridSheet extends StatelessWidget {
+  final SeasonInfo season;
+  final MediaType mediaType;
+  final ValueChanged<int> onEpisodeSelected;
+
+  const _EpisodeGridSheet({
+    required this.season,
+    required this.mediaType,
+    required this.onEpisodeSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final service = GetIt.I.get<StreamMediaExplorerService>();
+    return SafeArea(
+      top: false,
+      child: SignalBuilder(
+        builder: (context) {
+          final state = service.getEpisodeState(season.id);
+          return state.map<Widget>(
+            data: (episodes) => _buildContent(context, episodes),
+            error: (error) => SizedBox(
+              height: 200,
+              child: ErrorRefresh(
+                error: error.toString(),
+                onRefresh: () {
+                  service
+                      .getEpisodes(season.id, mediaType, forceRefresh: true)
+                      .catchError((_) => const <EpisodeInfo>[]);
+                },
+              ),
+            ),
+            loading: () => const SizedBox(
+              height: 200,
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context, List<EpisodeInfo> episodes) {
+    final typography = context.theme.typography;
+    final title = season.name.isEmpty ? '选集' : season.name;
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .start,
+      children: [
+        Padding(
+          padding: const .symmetric(horizontal: 16),
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: .ellipsis,
+            style: typography.body.lg,
+          ),
+        ),
+        if (episodes.isEmpty)
+          const Padding(
+            padding: .all(32),
+            child: Center(child: Text('暂无集数')),
+          )
+        else
+          DpadRegion(
+            horizontalEdge: .wrap,
+            child: GridView.builder(
+              shrinkWrap: true,
+              padding: const .all(8),
+              gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 50,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                childAspectRatio: 1,
+              ),
+              itemCount: episodes.length,
+              itemBuilder: (c, i) => _buildEpisodeButton(c, episodes[i], i),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildEpisodeButton(
+    BuildContext context,
+    EpisodeInfo episode,
+    int index,
+  ) {
+    final watched = episode.userData?.played ?? false;
+    final number = episode.indexNumber ?? index + 1;
+    return FButton(
+      variant: watched ? .primary : .outline,
+      onPress: () {
+        Navigator.of(context).pop();
+        onEpisodeSelected(index);
+      },
+      child: Text('$number'),
     );
   }
 }
