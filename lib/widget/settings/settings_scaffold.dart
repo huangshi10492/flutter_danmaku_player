@@ -6,11 +6,13 @@ class SettingsScaffold extends StatelessWidget {
   final String title;
   final Widget child;
   final bool scrollView;
+  final bool autofocusContent;
   const SettingsScaffold({
     super.key,
     required this.title,
     required this.child,
     this.scrollView = true,
+    this.autofocusContent = true,
   });
 
   Widget _buildScrollableView() {
@@ -30,8 +32,10 @@ class SettingsScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentFocusScope = FocusScopeNode();
-    if (scrollView) {
+    final contentFocusScope = scrollView && autofocusContent
+        ? FocusScopeNode()
+        : null;
+    if (contentFocusScope != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (contentFocusScope.focusedChild != null) return;
         contentFocusScope.nextFocus();

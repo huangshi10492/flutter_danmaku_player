@@ -100,7 +100,7 @@ class _StorageEditPageState extends State<StorageEditPage> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (_isLoading || !_formKey.currentState!.validate()) return;
     setState(() {
       _isLoading = true;
       _success = false;
@@ -236,6 +236,7 @@ class _StorageEditPageState extends State<StorageEditPage> {
   Widget build(BuildContext context) {
     return SettingsScaffold(
       title: widget.storageType.label,
+      autofocusContent: false,
       child: Form(
         key: _formKey,
         child: Column(
@@ -244,7 +245,6 @@ class _StorageEditPageState extends State<StorageEditPage> {
               FTextFormField(
                 control: .managed(controller: _nameController),
                 label: const Text('名称'),
-                autofocus: true,
                 validator: (value) =>
                     value?.trim().isEmpty ?? true ? '名称不能为空' : null,
               ),
@@ -271,7 +271,7 @@ class _StorageEditPageState extends State<StorageEditPage> {
               FButton(
                 size: .lg,
                 prefix: _isLoading ? const FCircularProgress() : null,
-                onPress: _isLoading ? null : _save,
+                onPress: _save,
                 child: Text(_success ? '保存成功' : '保存'),
               ),
             ),

@@ -12,6 +12,7 @@ import 'package:fldanplay/widget/network_image.dart';
 import 'package:fldanplay/widget/sys_app_bar.dart';
 import 'package:fldanplay/widget/tappable.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:get_it/get_it.dart';
@@ -157,6 +158,23 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
       child: const Center(
         child: Icon(Icons.play_circle_outline, size: 50, color: Colors.grey),
       ),
+    );
+  }
+
+  Widget _focusLibraryOn(LogicalKeyboardKey key, Widget child) {
+    if (!_dpadEnabled) return child;
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) {
+        if (event is KeyUpEvent || event.logicalKey != key) return .ignored;
+        final target = _libraryFocusNodes[_lastFocusedLibraryId];
+        if (target == null) return .ignored;
+        final dpad = Dpad.of(context);
+        if (!dpad.requestFocus(target)) return .ignored;
+        dpad.ensureVisible(node: target);
+        return .handled;
+      },
+      child: child,
     );
   }
 
@@ -524,7 +542,7 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
     );
   }
 
-  Widget _buildContinueWatchingSection() {
+  Widget _buildContinueSection() {
     if (_resumeItems.isEmpty) return const SizedBox.shrink();
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -577,7 +595,10 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
                         childAspectRatio: itemWidth / totalHeight,
                       ),
                       delegate: SliverChildBuilderDelegate((context, index) {
-                        return _buildMediaCard(items[index]);
+                        final card = _buildMediaCard(items[index]);
+                        return index < crossAxisCount
+                            ? _focusLibraryOn(.arrowUp, card)
+                            : card;
                       }, childCount: items.length),
                     ),
                     if (items.length >= 300)
@@ -625,7 +646,15 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(child: _buildContinueWatchingSection()),
+            SliverToBoxAdapter(
+              child: _focusLibraryOn(
+                .arrowDown,
+                DpadRegion(
+                  horizontalEdge: .stop,
+                  child: _buildContinueSection(),
+                ),
+              ),
+            ),
             SliverToBoxAdapter(child: _buildLibrarySection()),
             _buildGridSection(),
           ],

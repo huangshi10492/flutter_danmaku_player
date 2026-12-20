@@ -33,6 +33,7 @@ class RootPage extends StatefulWidget {
 class RootPageState extends State<RootPage> {
   final _storageService = GetIt.I.get<StorageService>();
   final _globalService = GetIt.I.get<GlobalService>();
+  final _dpadEnable = GetIt.I.get<ConfigureService>().dpadEnable.value;
   bool uping = false;
 
   @override
@@ -277,6 +278,16 @@ class RootPageState extends State<RootPage> {
                     subtitle: Text('选择本地视频或网络视频'),
                     onPress: () => _showPlayVideoDialog(),
                   ),
+                  if (_dpadEnable)
+                    FItem(
+                      prefix: const Icon(FLucideIcons.plus),
+                      title: const Text('添加媒体库'),
+                      subtitle: Text('添加网络媒体库或本地媒体库'),
+                      onPress: () => showModalBottomSheet(
+                        context: context,
+                        builder: (_) => SelectStorageTypeSheet(),
+                      ),
+                    ),
                   ...storages.map(
                     (storage) => ContextMenu(
                       items: [
@@ -336,17 +347,17 @@ class RootPageState extends State<RootPage> {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: '添加媒体库',
-        onPressed: () => showModalBottomSheet(
-          context: context,
-          builder: (context) {
-            return SelectStorageTypeSheet();
-          },
-        ),
-        shape: CircleBorder(),
-        child: const Icon(FLucideIcons.plus),
-      ),
+      floatingActionButton: _dpadEnable
+          ? null
+          : FloatingActionButton(
+              tooltip: '添加媒体库',
+              onPressed: () => showModalBottomSheet(
+                context: context,
+                builder: (_) => SelectStorageTypeSheet(),
+              ),
+              shape: CircleBorder(),
+              child: const Icon(FLucideIcons.plus),
+            ),
     );
   }
 }
