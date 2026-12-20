@@ -9,6 +9,7 @@ import 'package:fldanplay/service/stream_media_explorer.dart';
 import 'package:fldanplay/utils/focus_state.dart';
 import 'package:fldanplay/utils/toast.dart';
 import 'package:fldanplay/widget/network_image.dart';
+import 'package:fldanplay/widget/smart_ellipsis_text.dart';
 import 'package:fldanplay/widget/sys_app_bar.dart';
 import 'package:fldanplay/widget/tappable.dart';
 import 'package:flutter/gestures.dart';
@@ -528,10 +529,10 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
                   style: context.theme.typography.body.sm.copyWith(height: 1.2),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                SmartEllipsisText(
                   subtitle,
                   maxLines: 1,
-                  overflow: .ellipsis,
+                  preserveLast: 6,
                   style: subtitleStyle,
                 ),
               ],

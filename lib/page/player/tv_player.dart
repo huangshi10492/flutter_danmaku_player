@@ -13,6 +13,7 @@ import 'package:fldanplay/theme/widget/adaptive_dialog.dart';
 import 'package:fldanplay/utils/icon.dart';
 import 'package:fldanplay/utils/theme.dart';
 import 'package:fldanplay/utils/utils.dart';
+import 'package:fldanplay/widget/smart_ellipsis_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
@@ -222,10 +223,10 @@ class _TvPlayerViewState extends State<_TvPlayerView> {
                     color: Colors.black.withAlpha(180),
                     borderRadius: .circular(8),
                   ),
-                  child: Text(
+                  child: SmartEllipsisText(
                     _playerService.name.value,
                     maxLines: 1,
-                    overflow: .ellipsis,
+                    preserveLast: 10,
                     style: context.theme.typography.body.xl,
                   ),
                 ),

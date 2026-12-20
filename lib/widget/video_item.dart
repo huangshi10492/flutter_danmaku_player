@@ -7,6 +7,7 @@ import 'package:fldanplay/utils/utils.dart';
 import 'package:fldanplay/widget/danmaku_match_dialog.dart';
 import 'package:fldanplay/widget/context_menu.dart';
 import 'package:fldanplay/widget/network_image.dart';
+import 'package:fldanplay/widget/smart_ellipsis_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -317,10 +318,10 @@ class _VideoItemState extends State<VideoItem> {
                   ),
                   child: Text(widget.name),
                 ),
-                child: Text(
+                child: SmartEllipsisText(
                   widget.name,
                   maxLines: widget.coutinue ? 1 : 2,
-                  overflow: .ellipsis,
+                  preserveLast: 10,
                 ),
               ),
               Column(
@@ -328,7 +329,11 @@ class _VideoItemState extends State<VideoItem> {
                 children: [
                   subtitle == null
                       ? const SizedBox()
-                      : Text(subtitle, style: subtitleStyle),
+                      : SmartEllipsisText(
+                          subtitle,
+                          style: subtitleStyle,
+                          preserveLast: 6,
+                        ),
                   if (widget.history != null &&
                       widget.history!.position > 0) ...[
                     const SizedBox(height: 4),

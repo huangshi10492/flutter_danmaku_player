@@ -8,6 +8,7 @@ import 'package:fldanplay/service/player/player.dart';
 import 'package:fldanplay/service/player/ui_state.dart';
 import 'package:fldanplay/utils/icon.dart';
 import 'package:fldanplay/utils/utils.dart';
+import 'package:fldanplay/widget/smart_ellipsis_text.dart';
 import 'package:material_ui/material_ui.dart' hide ProgressIndicator;
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
@@ -321,9 +322,9 @@ class _StandardPlayerViewState extends State<_StandardPlayerView> {
                     builder: (context) {
                       final videoName = _playerService.name.value;
                       return Expanded(
-                        child: Text(
+                        child: SmartEllipsisText(
                           videoName,
-                          overflow: TextOverflow.ellipsis,
+                          preserveLast: 10,
                           style: context.theme.typography.body.md,
                         ),
                       );
