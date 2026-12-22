@@ -234,12 +234,14 @@ class ConfigureService {
 
   SubtitleStyle getSubtitleStyle() {
     final jsonString = _box.get('subtitleStyle');
-    if (jsonString == null) {
-      return SubtitleStyle();
-    }
-    return SubtitleStyle.fromJson(
-      jsonDecode(utf8.decode(base64Decode(jsonString))),
-    );
+    if (jsonString == null) return const SubtitleStyle();
+    try {
+      final decoded = jsonDecode(utf8.decode(base64Decode(jsonString)));
+      if (decoded is Map) {
+        return SubtitleStyle.fromJson(Map<String, dynamic>.from(decoded));
+      }
+    } catch (_) {}
+    return const SubtitleStyle();
   }
 
   Future<void> setSubtitleStyle(SubtitleStyle style) async {

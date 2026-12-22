@@ -1,3 +1,4 @@
+import 'package:fldanplay/model/player.dart';
 import 'package:fldanplay/model/video_info.dart';
 import 'package:fldanplay/page/player/player_common.dart';
 import 'package:fldanplay/page/player/right_drawer/danmaku_info.dart';
@@ -367,46 +368,92 @@ class RightDrawerContent extends StatelessWidget {
                 configure.jumpButtonMode.value = int.parse(value);
               },
             ),
-            StatefulBuilder(
-              builder: (context, setState) {
-                final configure = GetIt.I.get<ConfigureService>();
-                final settings = configure.subtitleSettings.value;
+            SignalBuilder(
+              builder: (context) {
+                final style = configure.subtitleSettings.value;
+                void update(SubtitleStyle next) {
+                  configure.subtitleSettings.value = next;
+                }
+
                 return SettingsSection(
-                  title: '字幕设置',
+                  title: '字幕样式',
                   children: [
                     SettingsTile.sliderTile(
                       title: '字体大小',
-                      onSilderChange: (value) {
-                        setState(() => settings.fontSize = value.round());
-                      },
-                      onSilderEnd: (value) {
-                        configure.subtitleSettings.value = configure
-                            .subtitleSettings
-                            .value
-                            .copyWith(fontSize: value.round());
-                      },
-                      details: settings.fontSize.round().toString(),
-                      silderValue: settings.fontSize.toDouble(),
-                      silderDivisions: 20,
+                      details: style.fontSize.toString(),
+                      silderValue: style.fontSize.toDouble(),
                       silderMin: 30,
                       silderMax: 70,
+                      silderDivisions: 40,
+                      onSilderChange: (value) {
+                        update(style.copyWith(fontSize: value.round()));
+                      },
+                    ),
+                    SettingsTile.switchTile(
+                      title: '主字幕样式覆盖',
+                      switchValue: style.primaryStyleOverride,
+                      onBoolChange: (value) {
+                        update(style.copyWith(primaryStyleOverride: value));
+                      },
                     ),
                     SettingsTile.sliderTile(
-                      title: '显示位置',
+                      title: '主字幕缩放',
+                      details: style.primarySubScale.toStringAsFixed(2),
+                      silderValue: style.primarySubScale,
+                      silderMin: 0.5,
+                      silderMax: 2.0,
+                      silderDivisions: 30,
                       onSilderChange: (value) {
-                        setState(() => settings.marginY = value.round());
+                        update(
+                          style.copyWith(
+                            primarySubScale: (value * 20).round() / 20,
+                          ),
+                        );
                       },
-                      onSilderEnd: (value) {
-                        configure.subtitleSettings.value = configure
-                            .subtitleSettings
-                            .value
-                            .copyWith(marginY: value.round());
+                    ),
+                    SettingsTile.sliderTile(
+                      title: '主字幕位置',
+                      details: style.primarySubPos.toString(),
+                      silderValue: style.primarySubPos.toDouble(),
+                      silderMin: 50,
+                      silderMax: 120,
+                      silderDivisions: 70,
+                      onSilderChange: (value) {
+                        update(style.copyWith(primarySubPos: value.round()));
                       },
-                      details: settings.marginY.round().toString(),
-                      silderValue: settings.marginY.toDouble(),
-                      silderDivisions: 20,
-                      silderMin: 10,
-                      silderMax: 50,
+                    ),
+                    SettingsTile.switchTile(
+                      title: '次字幕样式覆盖',
+                      switchValue: style.secondaryStyleOverride,
+                      onBoolChange: (value) {
+                        update(style.copyWith(secondaryStyleOverride: value));
+                      },
+                    ),
+                    SettingsTile.sliderTile(
+                      title: '次字幕缩放',
+                      details: style.secondarySubScale.toStringAsFixed(2),
+                      silderValue: style.secondarySubScale,
+                      silderMin: 0.5,
+                      silderMax: 2.0,
+                      silderDivisions: 30,
+                      onSilderChange: (value) {
+                        update(
+                          style.copyWith(
+                            secondarySubScale: (value * 20).round() / 20,
+                          ),
+                        );
+                      },
+                    ),
+                    SettingsTile.sliderTile(
+                      title: '次字幕位置',
+                      details: style.secondarySubPos.toString(),
+                      silderValue: style.secondarySubPos.toDouble(),
+                      silderMin: 0,
+                      silderMax: 150,
+                      silderDivisions: 150,
+                      onSilderChange: (value) {
+                        update(style.copyWith(secondarySubPos: value.round()));
+                      },
                     ),
                   ],
                 );

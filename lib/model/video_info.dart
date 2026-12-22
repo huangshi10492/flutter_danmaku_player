@@ -88,23 +88,6 @@ class ExternalSubtitle {
   const ExternalSubtitle(this.url, this.title, this.language, {this.path});
 }
 
-/// 轨道信息模型
-class TrackInfo {
-  final String id;
-  final String language;
-  final String title;
-  final String? externalFilename;
-
-  const TrackInfo({
-    required this.id,
-    this.language = '',
-    this.title = '',
-    this.externalFilename,
-  });
-
-  bool get isRealTrack => id != 'auto' && id != 'no';
-}
-
 class Metadata {
   final String media;
   final String hwdec;

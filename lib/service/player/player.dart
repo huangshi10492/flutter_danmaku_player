@@ -376,9 +376,9 @@ class VideoPlayerService {
     await pp.setProperty("sub-fonts-dir", '${fontsDir.path}/fonts');
     await pp.setProperty("sub-font", _configureService.subtitleFontName.value);
     await pp.setProperty("secondary-sub-visibility", "yes");
-    _subtitleStyleEffect = effect(
-      () => _setSubtitleStyle(_configureService.subtitleSettings.value),
-    );
+    _subtitleStyleEffect = effect(() {
+      _setSubtitleStyle(_configureService.subtitleSettings.value);
+    });
     if (Utils.isDesktop()) {
       final volume = _configureService.desktopVolume.value;
       final mpvVolume = (volume * 100).toInt();
@@ -387,12 +387,31 @@ class VideoPlayerService {
     }
   }
 
-  void _setSubtitleStyle(SubtitleStyle style) {
-    try {
-      var pp = _player.platform as NativePlayer;
-      pp.setProperty("sub-font-size", style.fontSize.toString());
-      pp.setProperty("sub-margin-y", style.marginY.toString());
-    } catch (_) {}
+  Future<void> _setSubtitleStyle(SubtitleStyle s) async {
+    final pp = _player.platform as NativePlayer;
+    final properties = <String, String>{
+      'sub-ass-override': s.primaryStyleOverride ? 'force' : 'no',
+      'secondary-sub-ass-override': s.secondaryStyleOverride ? 'force' : 'no',
+      'sub-font-size': s.fontSize.toString(),
+      'sub-scale': s.primarySubScale.toString(),
+      'secondary-sub-scale': s.secondarySubScale.toString(),
+      'sub-pos': s.primarySubPos.toString(),
+      'secondary-sub-pos': s.secondarySubPos.toString(),
+    };
+    await Future.wait(
+      properties.entries.map((entry) async {
+        try {
+          await pp.setProperty(entry.key, entry.value);
+        } catch (e, t) {
+          _log.warn(
+            '_setSubtitleStyle',
+            '设置字幕属性 ${entry.key} 失败',
+            error: e,
+            stackTrace: t,
+          );
+        }
+      }),
+    );
   }
 
   Future<void> setSuperResolution() async {

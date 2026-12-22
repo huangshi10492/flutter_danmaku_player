@@ -1,5 +1,5 @@
+import 'package:fldanplay/model/player.dart';
 import 'package:fldanplay/model/stream_media.dart';
-import 'package:fldanplay/model/video_info.dart';
 import 'package:fldanplay/service/configure.dart';
 import 'package:fldanplay/service/global.dart';
 import 'package:fldanplay/service/player/player.dart';
