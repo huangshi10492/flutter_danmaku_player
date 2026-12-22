@@ -13,6 +13,7 @@ import 'package:fldanplay/service/configure.dart';
 import 'package:fldanplay/service/history.dart';
 import 'package:fldanplay/service/offline_cache.dart';
 import 'package:fldanplay/service/player/danmaku.dart';
+import 'package:fldanplay/service/player/track_manager.dart';
 import 'package:fldanplay/service/global.dart';
 import 'package:fldanplay/service/stream_media_explorer.dart';
 import 'package:fldanplay/service/webdav_sync.dart';
@@ -85,6 +86,7 @@ class VideoPlayerService {
 
   final _log = Logger('player');
 
+  late final trackManager = PlayerTrackManager(_configureService);
   final Signal<VideoController?> controller = signal(null);
   final Signal<PlayerState> playerState = Signal(PlayerState.loading);
   final Signal<Duration> position = Signal(Duration.zero);
@@ -108,10 +110,6 @@ class VideoPlayerService {
   late VideoControllerConfiguration _vc;
   Function()? _subtitleStyleEffect;
   int superResolutionType = 0;
-  List<TrackInfo> audioTracks = [];
-  List<TrackInfo> subtitleTracks = [];
-  int activeAudioTrack = 0;
-  int activeSubtitleTrack = 0;
   bool get canChangeStreamQuality =>
       _videoInfo.historiesType == .streamMediaStorage && !_videoInfo.cached;
 
@@ -138,6 +136,7 @@ class VideoPlayerService {
     _player = Player(configuration: _pc);
     controller.value = VideoController(_player, configuration: _vc);
     _listenPlayerStreams();
+    trackManager.attach(_player);
     await _setProperty(unsafeUrl);
     await setPlaybackSpeed(playbackSpeed.value);
     setSuperResolution();
@@ -170,7 +169,6 @@ class VideoPlayerService {
       _player.stream.buffering.listen(_onBufferingStateChanged),
       _player.stream.position.listen((p) => position.value = p),
       _player.stream.buffer.listen((b) => bufferedPosition.value = b),
-      _player.stream.tracks.listen((t) => refrashSubtitle(t.subtitle)),
       _player.stream.duration.listen((d) {
         if (d == duration) return;
         duration = d;
@@ -185,10 +183,6 @@ class VideoPlayerService {
     bufferedPosition.value = Duration.zero;
     duration = Duration.zero;
     errorMessage.value = null;
-    audioTracks = [];
-    subtitleTracks = [];
-    activeAudioTrack = 0;
-    activeSubtitleTrack = 0;
     chapters.value = {};
   }
 
@@ -381,6 +375,7 @@ class VideoPlayerService {
     if (unsafeUrl) await pp.setProperty('load-unsafe-playlists', 'yes');
     await pp.setProperty("sub-fonts-dir", '${fontsDir.path}/fonts');
     await pp.setProperty("sub-font", _configureService.subtitleFontName.value);
+    await pp.setProperty("secondary-sub-visibility", "yes");
     _subtitleStyleEffect = effect(
       () => _setSubtitleStyle(_configureService.subtitleSettings.value),
     );
@@ -689,6 +684,7 @@ class VideoPlayerService {
       _subscriptions.clear();
       await playerLogSubscription?.cancel();
       playerLogSubscription = null;
+      trackManager.detach();
       updatePlaybackHistory();
       if (_globalService.updateListener != null) {
         _globalService.updateListener!(_history.uniqueKey);
@@ -726,100 +722,10 @@ class VideoPlayerService {
   /// 加载所有轨道信息
   Future<void> _loadTracks() async {
     try {
-      await loadAudioTracks();
-      await loadSubtitleTracks();
+      await trackManager.loadTracks();
     } catch (e, t) {
       _log.error('_loadTracks', '加载轨道信息失败', error: e, stackTrace: t);
     }
-  }
-
-  List<TrackInfo> _buildAudioTracks(List<AudioTrack> audios) {
-    return [
-      for (var i = 0; i < audios.length; i++)
-        TrackInfo(
-          index: i,
-          id: audios[i].id,
-          language: audios[i].language ?? audios[i].id,
-          title: audios[i].title ?? '',
-        ),
-    ];
-  }
-
-  List<TrackInfo> _buildSubtitleTracks(List<SubtitleTrack> subtitles) {
-    return [
-      for (var i = 0; i < subtitles.length; i++)
-        TrackInfo(
-          index: i,
-          id: subtitles[i].id,
-          language: subtitles[i].language ?? subtitles[i].id,
-          title: subtitles[i].title ?? '',
-        ),
-    ];
-  }
-
-  Future<void> loadAudioTracks() async {
-    try {
-      final audios = _player.state.tracks.audio;
-      final tracks = _buildAudioTracks(audios);
-      audioTracks = tracks;
-      _log.info('loadAudioTracks', '加载音频轨道完成');
-      if (_configureService.autoAudioLanguage.value) {
-        final jpnTrack = tracks.indexWhere((t) => t.language.contains('jpn'));
-        if (jpnTrack != -1) {
-          await setActiveAudioTrack(jpnTrack);
-        }
-      }
-      final activeTrack = _player.state.track.audio;
-      activeAudioTrack = audios.indexWhere((t) => t.id == activeTrack.id);
-    } catch (e, t) {
-      _log.error('loadAudioTracks', '获取音频轨道信息失败', error: e, stackTrace: t);
-    }
-  }
-
-  /// 设置活动音频轨道
-  Future<void> setActiveAudioTrack(int trackIndex) async {
-    if (trackIndex < 0 || trackIndex >= audioTracks.length) {
-      throw AppException('无效的音频轨道索引: $trackIndex', null);
-    }
-    try {
-      await _player.setAudioTrack(_player.state.tracks.audio[trackIndex]);
-      activeAudioTrack = trackIndex;
-      final track = audioTracks[trackIndex];
-      _log.info('setActiveAudioTrack', '切换音频轨道成功 - ${track.title}');
-    } catch (e, t) {
-      _log.error('setActiveAudioTrack', '切换音频轨道失败', error: e, stackTrace: t);
-    }
-  }
-
-  Future<void> loadSubtitleTracks() async {
-    try {
-      final subtitles = _player.state.tracks.subtitle;
-      var tracks = _buildSubtitleTracks(subtitles);
-      subtitleTracks = tracks;
-      _log.info('loadSubtitleTracks', '加载了 ${tracks.length} 个字幕轨道');
-      if (_configureService.autoLanguage.value != 0) {
-        final keywords = _configureService.autoLanguage.value == 1
-            ? const ['simplified', '简体', 'zh-hans']
-            : const ['traditional', '繁体', 'zh-hant'];
-        final chiTrack = tracks.indexWhere((track) {
-          final text = '${track.title} ${track.language}'.toLowerCase();
-          return keywords.any(text.contains);
-        });
-        if (chiTrack != -1) {
-          await setActiveSubtitleTrack(chiTrack);
-        }
-      }
-      final activeTrack = _player.state.track.subtitle;
-      activeSubtitleTrack = subtitles.indexWhere((t) => t.id == activeTrack.id);
-    } catch (e, t) {
-      _log.error('loadSubtitleTracks', '获取字幕轨道信息失败', error: e, stackTrace: t);
-    }
-  }
-
-  Future<void> refrashSubtitle(List<SubtitleTrack> subtitles) async {
-    subtitleTracks = _buildSubtitleTracks(subtitles);
-    final id = await _getSid();
-    activeSubtitleTrack = subtitleTracks.indexWhere((track) => track.id == id);
   }
 
   Future<List<ExternalSubtitle>> _loadCachedSubtitles(
@@ -853,68 +759,46 @@ class VideoPlayerService {
 
   Future<void> _loadExternalSubtitles(List<ExternalSubtitle> subtitles) async {
     if (subtitles.isEmpty) return;
-    await Future.wait(subtitles.map((subtitle) => _addSubtitle(subtitle)));
+    for (final subtitle in subtitles) {
+      await trackManager.addExternalSubtitle(subtitle);
+    }
     _log.info('_loadExternalSubtitles', '已加载 ${subtitles.length} 条外部字幕');
   }
 
-  Future<void> _addSubtitle(ExternalSubtitle subtitle) async {
-    try {
-      final pp = _player.platform as NativePlayer;
-      await pp.command([
-        'sub-add',
-        subtitle.url,
-        'cached',
-        subtitle.title,
-        subtitle.language ?? 'external',
-      ]);
-      refrashSubtitle(_player.state.tracks.subtitle);
-    } catch (e, t) {
-      _log.error(
-        '_addSubtitle',
-        '加载外部字幕异常: ${subtitle.url}',
-        error: e,
-        stackTrace: t,
-      );
-    }
-  }
-
-  Future<String> _getSid() =>
-      (_player.platform as NativePlayer).getProperty('sid');
-
-  Future<void> addServerSubtitle(MediaStreamInfo? stream) async {
-    if (stream == null) return;
+  Future<String?> addServerSubtitle(
+    MediaStreamInfo? stream, {
+    SubtitleSlot slot = .primary,
+  }) async {
+    if (stream == null) return null;
     final subtitleUrl = stream.subtitleUrl;
-    if (subtitleUrl == null) return;
-    await _addSubtitle(
+    if (subtitleUrl == null) return null;
+    final trackId = await trackManager.addExternalSubtitle(
       ExternalSubtitle(subtitleUrl, stream.label, stream.language),
+      slot: slot,
     );
-    _log.info('addServerSubtitle', '已添加字幕: ${stream.label}');
+    if (trackId != null) {
+      _log.info('addServerSubtitle', '已添加字幕: ${stream.label} (${slot.name})');
+    }
+    return trackId;
   }
 
-  /// 设置活动字幕轨道
-  Future<void> setActiveSubtitleTrack(int trackIndex) async {
-    final tracks = subtitleTracks;
-    if (trackIndex < 0 || trackIndex >= tracks.length) {
-      throw AppException('无效的字幕轨道索引: $trackIndex', null);
-    }
-    try {
-      await _player.setSubtitleTrack(_player.state.tracks.subtitle[trackIndex]);
-      activeSubtitleTrack = trackIndex;
-      final track = tracks[trackIndex];
-      _log.info('setActiveSubtitleTrack', '切换字幕轨道成功 - ${track.title}');
-    } catch (e) {
-      _log.error('setActiveSubtitleTrack', '切换字幕轨道失败', error: e);
-    }
-  }
-
-  Future<void> loadExternalSubtitle(String filePath) async {
+  Future<bool> loadExternalSubtitle(
+    String filePath, {
+    SubtitleSlot slot = .primary,
+  }) async {
     try {
       final fileName = filePath.split('/').last;
       final subtitle = ExternalSubtitle(filePath, fileName, 'external');
-      await _addSubtitle(subtitle);
-      _log.info('loadExternalSubtitle', '加载外部字幕成功 - $fileName');
+      final trackId = await trackManager.addExternalSubtitle(
+        subtitle,
+        slot: slot,
+      );
+      if (trackId == null) return false;
+      _log.info('loadExternalSubtitle', '加载外部字幕成功 - $fileName (${slot.name})');
+      return true;
     } catch (e, t) {
       _log.error('loadExternalSubtitle', '加载外部字幕失败', error: e, stackTrace: t);
+      return false;
     }
   }
 }

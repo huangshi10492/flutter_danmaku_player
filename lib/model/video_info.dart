@@ -90,17 +90,19 @@ class ExternalSubtitle {
 
 /// 轨道信息模型
 class TrackInfo {
-  final int index;
   final String id;
   final String language;
   final String title;
+  final String? externalFilename;
 
   const TrackInfo({
-    required this.index,
     required this.id,
-    required this.language,
-    required this.title,
+    this.language = '',
+    this.title = '',
+    this.externalFilename,
   });
+
+  bool get isRealTrack => id != 'auto' && id != 'no';
 }
 
 class Metadata {

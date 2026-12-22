@@ -94,15 +94,13 @@ class RightDrawerContent extends StatelessWidget {
           videoInfo: videoInfo,
         );
       case RightDrawerType.audioTrack:
-        return TrackPage(
+        return AudioTrackPage(
           playerService: playerService,
-          isAudio: true,
           onStreamReload: () => onEpisodeSelected(videoInfo.videoIndex),
         );
       case RightDrawerType.subtitleTrack:
-        return TrackPage(
+        return SubtitleTrackPage(
           playerService: playerService,
-          isAudio: false,
           onStreamReload: () => onEpisodeSelected(videoInfo.videoIndex),
         );
       case RightDrawerType.metadata:
