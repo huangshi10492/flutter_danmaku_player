@@ -429,7 +429,7 @@ abstract class _EmbyStreamMediaExplorerProvider<T extends StreamStorage>
       lastPlayedDate: userData?['LastPlayedDate'] != null
           ? DateTime.parse(userData!['LastPlayedDate']).toUtc()
           : null,
-      seriesId: json['SeriesId'],
+      seriesId: json['SeriesId'] ?? json['Id'],
       imageUrl: hasPrimary
           ? _itemImageUrl(
               _baseUrl,

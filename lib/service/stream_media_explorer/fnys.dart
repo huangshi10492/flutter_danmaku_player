@@ -334,7 +334,7 @@ class FnysStreamMediaExplorerProvider implements StreamMediaExplorerProvider {
   }
 
   String? _posterUrlOf(Map item) {
-    final path = item['poster'];
+    final path = item['poster'] ?? item['posters'];
     if (path == null) return null;
     return '$_baseUrl/v/api/v1/sys/img$path';
   }
@@ -560,7 +560,7 @@ class FnysStreamMediaExplorerProvider implements StreamMediaExplorerProvider {
             id: guid,
             name: (item['title'] ?? '').toString(),
             type: seriesName.isEmpty ? .movie : .series,
-            seriesName: seriesName,
+            seriesName: seriesName.isEmpty ? null : seriesName,
             parentIndexNumber: _asInt(item['season_number']),
             indexNumber: _asInt(item['episode_number']),
             playbackPositionTicks: _secondsToTicks(item['ts']) ?? 0,

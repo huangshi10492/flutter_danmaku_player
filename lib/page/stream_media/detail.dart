@@ -254,7 +254,10 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
                               child: StreamMediaInfoCard(
                                 title: widget.mediaItem.name,
                                 mediaId: widget.mediaItem.id,
-                                imageUrl: widget.mediaItem.imageUrl ?? '',
+                                imageUrl:
+                                    widget.mediaItem.imageUrl ??
+                                    _mediaDetail?.imageUrl ??
+                                    '',
                                 headers: _service.headers,
                                 isLoading: _isLoading,
                                 showFavoriteAction: _service.useRemoteHistory,
@@ -505,7 +508,8 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
                   ).createShader(bounds);
                 },
                 child: NetworkImageWidget(
-                  url: widget.mediaItem.imageUrl ?? '',
+                  url:
+                      widget.mediaItem.imageUrl ?? _mediaDetail?.imageUrl ?? '',
                   headers: _service.headers,
                   width: boxConstraints.maxWidth,
                   height: boxConstraints.maxHeight,
