@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:fldanplay/service/logger.dart';
 import 'package:get_it/get_it.dart';
 import 'package:intl/intl.dart';

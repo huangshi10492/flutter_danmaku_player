@@ -27,7 +27,7 @@ class MaintenancePage extends StatefulWidget {
 }
 
 class _MaintenancePageState extends State<MaintenancePage> {
-  final _cacheManager = DefaultCacheManager.instance!;
+  final _cacheManager = GetIt.I<DefaultCacheManager>();
   final _maintenanceUtils = MaintenanceUtils();
   bool _isLoading = false;
   int _historyCount = 0;
@@ -43,16 +43,12 @@ class _MaintenancePageState extends State<MaintenancePage> {
 
   Future<void> _loadStats() async {
     final historyCount = await _maintenanceUtils.getHistoryCount();
-    if (mounted) {
-      setState(() {
-        _historyCount = historyCount;
-      });
-    }
+    if (mounted) setState(() => _historyCount = historyCount);
   }
 
-  void _loadCacheSize() {
-    final size = _cacheManager.getTotalLength();
-    setState(() => _cacheSize = size);
+  Future<void> _loadCacheSize() async {
+    final size = await _cacheManager.getCacheSize();
+    if (mounted) setState(() => _cacheSize = size);
   }
 
   Future<void> _backupConfigAndStorage() async {

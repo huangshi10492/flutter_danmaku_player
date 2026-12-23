@@ -1,5 +1,6 @@
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:forui/forui.dart';
+import 'package:get_it/get_it.dart';
 import 'package:material_ui/material_ui.dart';
 
 // from Kazumi
@@ -52,7 +53,7 @@ class NetworkImageWidget extends StatelessWidget {
       child: ColoredBox(
         color: Colors.grey.shade800,
         child: CachedNetworkImage(
-          cacheManager: DefaultCacheManager.instance,
+          cacheManager: GetIt.I<DefaultCacheManager>(),
           imageUrl: url,
           httpHeaders: headers,
           width: width,

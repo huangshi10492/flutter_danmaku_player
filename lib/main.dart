@@ -54,7 +54,9 @@ Future<void> init() async {
     '${(await getApplicationSupportDirectory()).path}/hive',
   );
   Hive.registerAdapters();
-  await DefaultCacheManager.init(cacheDirectoryProvider: getCachedDirectory);
+  GetIt.I.registerSingleton<DefaultCacheManager>(
+    DefaultCacheManager(cacheDirectoryProvider: getCachedDirectory),
+  );
   final cs = await ServiceLocator.initialize();
   ScaledWidgetsFlutterBinding.instance.scaleFactor = cs.uiScale.value;
   MediaKit.ensureInitialized();
@@ -76,7 +78,7 @@ Future<Directory> getCachedDirectory() async {
   final dir = await getTemporaryDirectory();
   final supportDir = Directory('${dir.path}/fldanplay');
   if (!await supportDir.exists()) {
-    await supportDir.create();
+    await supportDir.create(recursive: true);
   }
   return supportDir;
 }

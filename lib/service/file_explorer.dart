@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:dart_smb2/dart_smb2.dart';
 import 'package:fldanplay/model/file_item.dart';
 import 'package:fldanplay/model/history.dart';
@@ -361,7 +360,6 @@ final class SMBFileExplorerProvider extends FileExplorerProvider {
         share: share,
         user: storage.account?.isEmpty == true ? null : storage.account,
         password: storage.password?.isEmpty == true ? null : storage.password,
-        workers: 1,
         version: Utils.parseSmbVersion(storage.smbVersion),
       );
       _logger.info('init', 'SMB媒体库连接成功: ${storage.host}/$share');

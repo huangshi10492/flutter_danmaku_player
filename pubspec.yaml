@@ -36,7 +36,7 @@ dependencies:
 
   # 架构：状态管理、依赖注入、路由
   get_it: ^9.3.0
-  go_router: ^18.2.0
+  go_router: ^18.2.1
   signals: ^7.1.0
   signals_flutter: ^7.1.0
 
@@ -44,11 +44,11 @@ dependencies:
   crypto: ^3.0.8
   dio: ^5.11.1
   dio_smart_retry: ^7.0.1
-  hive_ce: ^2.25.0
+  hive_ce: ^2.26.2
   hive_ce_flutter: ^2.6.2
-  webdav_client_plus: ^1.0.2
+  webdav_client_plus: ^3.0.1
   ftpconnect: ^3.0.0
-  dart_smb2: ^0.5.2
+  dart_smb2: ^0.7.1
 
   # 媒体与播放器
   audio_session: ^0.2.4
@@ -67,16 +67,16 @@ dependencies:
   screen_brightness: ^2.1.12
 
   # UI 组件
-  audio_video_progress_bar: ^2.0.3
+  audio_video_progress_bar: ^3.0.0
   cached_network_image_ce:
     git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git
+      url: https://github.com/Erengun/flutter_cached_network_image_ce.git
       path: cached_network_image
-      ref: b1597d6d58ad3bc5bcf2d93022bc893add7ce66b
+      ref: 7751cbef671f8632c11a59ab70d2fcd18a63a682
   cupertino_icons: ^2.0.0
   fl_chart: ^1.3.2
   forui: ^0.28.1
-  material_ui: ^1.13.0
+  material_ui: ^1.14.0
   skeletonizer: ^3.0.0
   dpad: ^3.3.0
   flutter_markdown_plus: ^1.1.0
@@ -85,9 +85,9 @@ dependencies:
   auto_orientation_v2: ^2.4.7
   battery_plus: ^7.1.2
   device_info_plus: ^13.3.0
-  file_picker: ^13.6.1
+  file_picker: ^13.6.3
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   package_info_plus: ^10.2.2
   saf_util: ^3.3.0
   url_launcher: ^6.3.3
@@ -96,12 +96,12 @@ dependencies:
   wakelock_plus: 1.8.0
 
   # 工具库
-  archive: ^4.7.1
+  archive: ^4.8.0
   catcher_2:
     git:
       url: https://github.com/bggRGjQaUbCoE/catcher_2.git
       ref: 9138d8d2aeefc564efd2f35fde3f54ad1b7e89a7
-  image: ^4.13.1
+  image: ^4.14.0
   intl: ^0.20.3
   logger: ^2.8.0
   string_util_xx: ^0.2.4
@@ -111,6 +111,7 @@ dependencies:
 
 dependency_overrides:
   wakelock_plus: 1.8.0
+  xml: ^7.2.0
 
 dev_dependencies:
   # flutter_test:
@@ -122,8 +123,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
-  hive_ce_generator: ^1.12.2
-  build_runner: ^2.17.1
+  hive_ce_generator: ^1.13.0
+  build_runner: ^2.17.2
   flutter_launcher_icons: ^0.14.4
   forui_cli: ^0.28.0
   patchwork: ^0.7.0

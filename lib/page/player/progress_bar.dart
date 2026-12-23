@@ -269,7 +269,7 @@ class _VideoProgressBarState extends State<VideoProgressBar> {
                   Positioned(
                     bottom: hasChapters
                         ? chapterHeight + thumbRadius
-                        : thumbRadius + 2,
+                        : thumbRadius,
                     left: 0,
                     right: 0,
                     child: DanmakuTrendChart(
