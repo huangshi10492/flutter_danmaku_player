@@ -26,14 +26,14 @@ class SettingsPage extends StatelessWidget {
               FItem(
                 prefix: const Icon(FLucideIcons.settings),
                 title: const Text('通用'),
-                subtitle: const Text('界面、播放缓存优先度'),
+                subtitle: const Text('界面、渲染、播放缓存优先度'),
                 autofocus: true,
                 onPress: () => context.push('/settings/general'),
               ),
               FItem(
                 prefix: const Icon(FLucideIcons.video),
                 title: const Text('播放器'),
-                subtitle: const Text('播放速度、解码、字幕语言'),
+                subtitle: const Text('播放、解码、字幕音频语言、缓冲'),
                 onPress: () => context.push('/settings/player'),
               ),
               FItem(
@@ -57,13 +57,13 @@ class SettingsPage extends StatelessWidget {
               FItem(
                 prefix: const Icon(FLucideIcons.wrench),
                 title: const Text('维护'),
-                subtitle: const Text('数据备份还原、清理'),
+                subtitle: const Text('数据备份还原、应用清理'),
                 onPress: () => context.push('/settings/maintenance'),
               ),
               FItem(
                 prefix: const Icon(FLucideIcons.logs),
                 title: const Text('日志'),
-                subtitle: const Text('设置日志级别、导出日志'),
+                subtitle: const Text('日志级别、导出日志'),
                 onPress: () => context.push('/settings/log'),
               ),
               FItem(

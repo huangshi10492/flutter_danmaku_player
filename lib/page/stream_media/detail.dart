@@ -239,7 +239,7 @@ class _StreamMediaDetailPageState extends State<StreamMediaDetailPage>
                   scrolledUnderElevation: 0,
                   stretch: true,
                   centerTitle: false,
-                  expandedHeight: 300,
+                  expandedHeight: 250 + kToolbarHeight,
                   flexibleSpace: FlexibleSpaceBar(
                     collapseMode: .pin,
                     background: Stack(

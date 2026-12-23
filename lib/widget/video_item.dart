@@ -320,7 +320,7 @@ class _VideoItemState extends State<VideoItem> {
                 ),
                 child: SmartEllipsisText(
                   widget.name,
-                  maxLines: widget.coutinue ? 1 : 2,
+                  maxLines: 2,
                   preserveLast: 10,
                 ),
               ),
