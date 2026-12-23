@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:fldanplay/service/configure.dart';
 import 'package:fldanplay/theme/colors.dart';
 import 'package:fldanplay/theme/widget/adaptive_dialog.dart';
@@ -6,13 +8,40 @@ import 'package:fldanplay/widget/settings/settings_scaffold.dart';
 import 'package:fldanplay/widget/settings/settings_section.dart';
 import 'package:fldanplay/widget/settings/settings_tile.dart';
 import 'package:fldanplay/widget/tappable.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 import 'package:get_it/get_it.dart';
 import 'package:signals_flutter/signals_flutter.dart';
 
-class GeneralSettingsPage extends StatelessWidget {
+class GeneralSettingsPage extends StatefulWidget {
   const GeneralSettingsPage({super.key});
+
+  @override
+  State<GeneralSettingsPage> createState() => _GeneralSettingsPageState();
+}
+
+class _GeneralSettingsPageState extends State<GeneralSettingsPage> {
+  static const _engineChannel = MethodChannel('fldanplay/engine');
+  final _impellerEnable = signal(false);
+
+  @override
+  void initState() {
+    super.initState();
+    if (Platform.isAndroid) _loadImpellerState();
+  }
+
+  Future<void> _loadImpellerState() async {
+    final enabled = await _engineChannel.invokeMethod<bool>(
+      'isImpellerEnabled',
+    );
+    if (enabled != null) _impellerEnable.value = enabled;
+  }
+
+  Future<void> _setImpellerEnabled(bool enabled) async {
+    _impellerEnable.value = enabled;
+    await _engineChannel.invokeMethod('setImpellerEnabled', enabled);
+  }
 
   void _showThemeColorDialog(BuildContext context, ConfigureService configure) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -180,6 +209,26 @@ class GeneralSettingsPage extends StatelessWidget {
                   style: context.theme.typography.body.xs,
                 ),
               ),
+              if (Platform.isAndroid) ...[
+                SettingsSection(
+                  title: '渲染',
+                  children: [
+                    SettingsTile.switchTile(
+                      title: 'Impeller渲染',
+                      subtitle: '开启Impeller渲染引擎，修改后需重启',
+                      switchValue: _impellerEnable.value,
+                      onBoolChange: _setImpellerEnabled,
+                    ),
+                  ],
+                ),
+                SizedBox(height: 8),
+                FAlert(
+                  title: Text(
+                    '如果播放时遇到渲染异常无法显示，可尝试关闭Impeller渲染引擎',
+                    style: context.theme.typography.body.xs,
+                  ),
+                ),
+              ],
               SettingsSection(
                 title: '缓存',
                 children: [
