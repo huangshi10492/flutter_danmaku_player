@@ -241,7 +241,7 @@ jobs:
         run: |
           flutter build macos --release $DANDANPLAY_DART_DEFINE_ARG
           npm install --global create-dmg
-          create-dmg build/macos/Build/Products/Release/fldanplay.app
+          create-dmg --no-code-sign build/macos/Build/Products/Release/fldanplay.app
           mv fldanplay*.dmg fldanplay-${TAG}-macos.dmg
 
       - name: Build iOS
