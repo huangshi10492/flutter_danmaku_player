@@ -40,3 +40,5 @@ jobs:
             **/*.apk
             **/*.zip
             **/*.tar.gz
+            **/*.dmg
+            **/*.ipa

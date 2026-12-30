@@ -206,3 +206,56 @@ jobs:
         with:
           path: release/*.exe
           archive: false
+
+  apple:
+    name: Build macOS and iOS
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag
+        run: bash .github/scripts/resolve-tag.sh
+
+      - name: Set up Flutter (${{ env.FLUTTER_VERSION }})
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Pub get
+        run: |
+          flutter pub get
+          dart run patchwork apply
+
+      - name: Set DanDanPlay dart defines
+        run: |
+          if [ -n "$DANDANPLAY_APP_ID" ] && [ -n "$DANDANPLAY_APP_SECRET" ]; then
+            echo "DANDANPLAY_DART_DEFINE_ARG=--dart-define=DANDANPLAY_APP_ID=$DANDANPLAY_APP_ID --dart-define=DANDANPLAY_APP_SECRET=$DANDANPLAY_APP_SECRET" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build macOS
+        run: |
+          flutter build macos --release $DANDANPLAY_DART_DEFINE_ARG
+          npm install --global create-dmg
+          create-dmg build/macos/Build/Products/Release/fldanplay.app
+          mv fldanplay*.dmg fldanplay-${TAG}-macos.dmg
+
+      - name: Build iOS
+        run: |
+          flutter build ios --release --no-codesign $DANDANPLAY_DART_DEFINE_ARG
+          mkdir Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/Runner.app
+          find Payload/Runner.app/Frameworks -type d -name "*.framework" -exec codesign --force --sign - --preserve-metadata=identifier,entitlements {} \;
+          zip -q -r fldanplay-${TAG}-ios-unsigned.ipa Payload
+
+      - name: Upload macOS and iOS
+        uses: actions/upload-artifact@v7
+        with:
+          path: |
+            fldanplay-*-macos.dmg
+            fldanplay-*-ios-unsigned.ipa
+          archive: false
