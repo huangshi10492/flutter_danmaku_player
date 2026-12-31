@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:auto_orientation_v2/auto_orientation_v2.dart';
 import 'package:fldanplay/model/stream_media.dart';
 import 'package:fldanplay/model/video_info.dart';
@@ -22,6 +24,7 @@ import 'package:fldanplay/page/stream_media/detail.dart';
 import 'package:fldanplay/page/stream_media/explorer.dart';
 import 'package:fldanplay/service/configure.dart';
 import 'package:fldanplay/utils/theme.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPage;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:forui/forui.dart';
@@ -45,16 +48,16 @@ final router = GoRouter(
   routes: [
     GoRoute(
       path: rootPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: const RootPage(),
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        const RootPage(),
       ),
     ),
     GoRoute(
       path: storageEditPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: StorageEditPage(
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        StorageEditPage(
           storageKey: state.uri.queryParameters['storage_key'] ?? '',
           storageType: .values.firstWhere(
             (e) => e.name == state.uri.queryParameters['storage_type'],
@@ -65,90 +68,90 @@ final router = GoRouter(
     ),
     GoRoute(
       path: settingsPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: const SettingsPage(),
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        const SettingsPage(),
       ),
       routes: [
         GoRoute(
           path: 'general',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const GeneralSettingsPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const GeneralSettingsPage(),
           ),
         ),
         GoRoute(
           path: 'player',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const PlayerSettingsPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const PlayerSettingsPage(),
           ),
           routes: [
             GoRoute(
               path: 'hardware-decoder',
-              pageBuilder: (context, state) => SlideAndExitTransitionPage(
-                key: state.pageKey,
-                child: const HardwareDecoderPage(),
+              pageBuilder: (context, state) => transitionPage(
+                state,
+                const HardwareDecoderPage(),
               ),
             ),
             GoRoute(
               path: 'video-output',
-              pageBuilder: (context, state) => SlideAndExitTransitionPage(
-                key: state.pageKey,
-                child: const VideoOutputPage(),
+              pageBuilder: (context, state) => transitionPage(
+                state,
+                const VideoOutputPage(),
               ),
             ),
             GoRoute(
               path: 'super-resolution',
-              pageBuilder: (context, state) => SlideAndExitTransitionPage(
-                key: state.pageKey,
-                child: const SuperResolutionPage(),
+              pageBuilder: (context, state) => transitionPage(
+                state,
+                const SuperResolutionPage(),
               ),
             ),
           ],
         ),
         GoRoute(
           path: 'danmaku',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const DanmakuSettingsPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const DanmakuSettingsPage(),
           ),
           routes: [
             GoRoute(
               path: 'filter',
-              pageBuilder: (context, state) => SlideAndExitTransitionPage(
-                key: state.pageKey,
-                child: const DanmakuKeywordFilterPage(),
+              pageBuilder: (context, state) => transitionPage(
+                state,
+                const DanmakuKeywordFilterPage(),
               ),
             ),
           ],
         ),
         GoRoute(
           path: 'font',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const FontManagerPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const FontManagerPage(),
           ),
         ),
         GoRoute(
           path: 'webdav',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const SyncSettingsPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const SyncSettingsPage(),
           ),
         ),
         GoRoute(
           path: 'log',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const LogPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const LogPage(),
           ),
           routes: [
             GoRoute(
               path: 'view',
-              pageBuilder: (context, state) => SlideAndExitTransitionPage(
-                key: state.pageKey,
-                child: LogViewPage(
+              pageBuilder: (context, state) => transitionPage(
+                state,
+                LogViewPage(
                   fileName: state.uri.queryParameters['file'] ?? '',
                 ),
               ),
@@ -157,23 +160,23 @@ final router = GoRouter(
         ),
         GoRoute(
           path: 'maintenance',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const MaintenancePage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const MaintenancePage(),
           ),
         ),
         GoRoute(
           path: 'about',
-          pageBuilder: (context, state) => SlideAndExitTransitionPage(
-            key: state.pageKey,
-            child: const AboutPage(),
+          pageBuilder: (context, state) => transitionPage(
+            state,
+            const AboutPage(),
           ),
           routes: [
             GoRoute(
               path: 'update',
-              pageBuilder: (context, state) => SlideAndExitTransitionPage(
-                key: state.pageKey,
-                child: const UpdateInfoPage(),
+              pageBuilder: (context, state) => transitionPage(
+                state,
+                const UpdateInfoPage(),
               ),
             ),
           ],
@@ -182,27 +185,27 @@ final router = GoRouter(
     ),
     GoRoute(
       path: fileExplorerPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: FileExplorerPage(
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        FileExplorerPage(
           storageKey: state.uri.queryParameters['key'] ?? '',
         ),
       ),
     ),
     GoRoute(
       path: streamMediaExplorerPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: StreamMediaExplorerPage(
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        StreamMediaExplorerPage(
           storageKey: state.uri.queryParameters['key'] ?? '',
         ),
       ),
     ),
     GoRoute(
       path: streamMediaDetailPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: StreamMediaDetailPage(
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        StreamMediaDetailPage(
           mediaItem: state.extra as MediaItem,
           enableHero: !(state.uri.queryParameters['enableHero'] == 'false'),
         ),
@@ -210,16 +213,16 @@ final router = GoRouter(
     ),
     GoRoute(
       path: historyPath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: const HistoryPage(),
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        const HistoryPage(),
       ),
     ),
     GoRoute(
       path: offlineCachePath,
-      pageBuilder: (context, state) => SlideAndExitTransitionPage(
-        key: state.pageKey,
-        child: const OfflineCachePage(),
+      pageBuilder: (context, state) => transitionPage(
+        state,
+        const OfflineCachePage(),
       ),
     ),
     GoRoute(
@@ -258,6 +261,15 @@ final router = GoRouter(
     ),
   ],
 );
+
+/// iOS 使用原生 [CupertinoPage]，保留系统边缘右划返回手势；
+/// 其他平台沿用自定义的滑入滑出过渡。
+Page<void> transitionPage(GoRouterState state, Widget child) {
+  if (Platform.isIOS) {
+    return CupertinoPage<void>(key: state.pageKey, child: child);
+  }
+  return SlideAndExitTransitionPage(key: state.pageKey, child: child);
+}
 
 class SlideAndExitTransitionPage extends CustomTransitionPage<void> {
   SlideAndExitTransitionPage({

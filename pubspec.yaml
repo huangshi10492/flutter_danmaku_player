@@ -74,6 +74,7 @@ dependencies:
       path: cached_network_image
       ref: 7751cbef671f8632c11a59ab70d2fcd18a63a682
   cupertino_icons: ^2.0.0
+  cupertino_ui: ^1.1.8
   fl_chart: ^1.3.2
   forui: ^0.28.1
   material_ui: ^1.14.0
