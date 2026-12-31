@@ -244,6 +244,12 @@ jobs:
           create-dmg --no-code-sign build/macos/Build/Products/Release/fldanplay.app
           mv fldanplay*.dmg fldanplay-${TAG}-macos.dmg
 
+      - name: Upload macOS
+        uses: actions/upload-artifact@v7
+        with:
+          path: fldanplay-*-macos.dmg
+          archive: false
+
       - name: Build iOS
         run: |
           flutter build ios --release --no-codesign $DANDANPLAY_DART_DEFINE_ARG
@@ -252,10 +258,8 @@ jobs:
           find Payload/Runner.app/Frameworks -type d -name "*.framework" -exec codesign --force --sign - --preserve-metadata=identifier,entitlements {} \;
           zip -q -r fldanplay-${TAG}-ios-unsigned.ipa Payload
 
-      - name: Upload macOS and iOS
+      - name: Upload iOS
         uses: actions/upload-artifact@v7
         with:
-          path: |
-            fldanplay-*-macos.dmg
-            fldanplay-*-ios-unsigned.ipa
+          path: fldanplay-*-ios-unsigned.ipa
           archive: false
