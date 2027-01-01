@@ -234,6 +234,7 @@ class _HistoryPageState extends State<HistoryPage> {
           return ListView.builder(
             controller: _scrollController,
             itemCount: list.length,
+            padding: MediaQuery.paddingOf(context),
             itemBuilder: (context, index) {
               final history = list[index];
               _refreshMap[history.uniqueKey] ??= 0;

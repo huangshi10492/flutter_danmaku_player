@@ -571,63 +571,69 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
   }
 
   Widget _buildGridSection() {
-    return SliverLayoutBuilder(
-      builder: (context, constraints) {
-        final screenWidth = constraints.crossAxisExtent;
-        const itemSpacing = 8.0;
-        final minItemWidth = 100.0 + (screenWidth - 300).clamp(0, 500) * 0.15;
-        final crossAxisCount = (screenWidth / (minItemWidth + itemSpacing))
-            .floor()
-            .clamp(2, 100);
-        final itemWidth =
-            (screenWidth - itemSpacing * (crossAxisCount + 1)) / crossAxisCount;
-        final imageHeight = itemWidth / 0.7;
-        const textHeight = 32;
-        final totalHeight = imageHeight + textHeight;
-        return SignalBuilder(
-          builder: (context) {
-            return streamMediaExplorerService.items.value.map(
-              data: (items) {
-                return SliverMainAxisGroup(
-                  slivers: [
-                    SliverGrid(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: crossAxisCount,
-                        childAspectRatio: itemWidth / totalHeight,
+    return SliverSafeArea(
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final screenWidth = constraints.crossAxisExtent;
+          const itemSpacing = 8.0;
+          final minItemWidth = 100.0 + (screenWidth - 300).clamp(0, 500) * 0.15;
+          final crossAxisCount = (screenWidth / (minItemWidth + itemSpacing))
+              .floor()
+              .clamp(2, 100);
+          final itemWidth =
+              (screenWidth - itemSpacing * (crossAxisCount + 1)) /
+              crossAxisCount;
+          final imageHeight = itemWidth / 0.7;
+          const textHeight = 32;
+          final totalHeight = imageHeight + textHeight;
+          return SignalBuilder(
+            builder: (context) {
+              return streamMediaExplorerService.items.value.map(
+                data: (items) {
+                  return SliverMainAxisGroup(
+                    slivers: [
+                      SliverGrid(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: crossAxisCount,
+                          childAspectRatio: itemWidth / totalHeight,
+                        ),
+                        delegate: SliverChildBuilderDelegate((context, index) {
+                          final card = _buildMediaCard(items[index]);
+                          return index < crossAxisCount
+                              ? _focusLibraryOn(.arrowUp, card)
+                              : card;
+                        }, childCount: items.length),
                       ),
-                      delegate: SliverChildBuilderDelegate((context, index) {
-                        final card = _buildMediaCard(items[index]);
-                        return index < crossAxisCount
-                            ? _focusLibraryOn(.arrowUp, card)
-                            : card;
-                      }, childCount: items.length),
-                    ),
-                    if (items.length >= 300)
-                      SliverToBoxAdapter(
-                        child: Padding(
-                          padding: .all(16),
-                          child: Text(
-                            '最多显示300个结果，更多结果请使用筛选',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 16, color: Colors.grey),
+                      if (items.length >= 300)
+                        SliverToBoxAdapter(
+                          child: Padding(
+                            padding: .all(16),
+                            child: Text(
+                              '最多显示300个结果，更多结果请使用筛选',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                  ],
-                );
-              },
-              error: (error, stack) => SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: Text('加载失败\n${error.toString()}')),
-              ),
-              loading: () => const SliverFillRemaining(
-                hasScrollBody: false,
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            );
-          },
-        );
-      },
+                    ],
+                  );
+                },
+                error: (error, stack) => SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: Text('加载失败\n${error.toString()}')),
+                ),
+                loading: () => const SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(child: CircularProgressIndicator()),
+                ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 
@@ -641,6 +647,7 @@ class _StreamMediaExplorerPageState extends State<StreamMediaExplorerPage>
       return Center(child: Text(_error!));
     }
     return SafeArea(
+      bottom: false,
       minimum: const .symmetric(horizontal: 8),
       child: RefreshIndicator(
         onRefresh: _refreshPage,
